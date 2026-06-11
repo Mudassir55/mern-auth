@@ -27,20 +27,34 @@ const LoginScreen = () => {
 
   const submitHandler = async (e) => {
     e.preventDefault();
+
+    if (!email.trim() || !password) {
+      toast.error('Please enter your email and password');
+      return;
+    }
+
     try {
-      const res = await login({ email, password }).unwrap();
+      const res = await login({ email: email.trim(), password }).unwrap();
       dispatch(setCredentials({ ...res }));
       navigate('/');
     } catch (err) {
-      toast.error(err?.data?.message || err.error);
+      toast.error(
+        err?.data?.message ||
+          err?.error ||
+          'Unable to reach the server. Check that MongoDB and the API are running.'
+      );
     }
   };
 
   return (
     <FormContainer>
-      <h1>Sign In</h1>
+      <div className='form-heading'>
+        <span className='form-eyebrow'>Welcome back</span>
+        <h1>Sign in to your account</h1>
+        <p>Enter your details to continue to your secure dashboard.</p>
+      </div>
 
-      <Form onSubmit={submitHandler}>
+      <Form onSubmit={submitHandler} className='auth-form'>
         <Form.Group className='my-2' controlId='email'>
           <Form.Label>Email Address</Form.Label>
           <Form.Control
@@ -48,6 +62,7 @@ const LoginScreen = () => {
             placeholder='Enter email'
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            required
           ></Form.Control>
         </Form.Group>
 
@@ -58,6 +73,7 @@ const LoginScreen = () => {
             placeholder='Enter password'
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            required
           ></Form.Control>
         </Form.Group>
 
@@ -65,17 +81,17 @@ const LoginScreen = () => {
           disabled={isLoading}
           type='submit'
           variant='primary'
-          className='mt-3'
+          className='form-submit'
         >
-          Sign In
+          {isLoading ? 'Signing in...' : 'Sign in'}
         </Button>
       </Form>
 
       {isLoading && <Loader />}
 
-      <Row className='py-3'>
+      <Row className='form-footer'>
         <Col>
-          New Customer? <Link to='/register'>Register</Link>
+          New here? <Link to='/register'>Create an account</Link>
         </Col>
       </Row>
     </FormContainer>

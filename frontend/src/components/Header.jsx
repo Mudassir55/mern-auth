@@ -1,6 +1,6 @@
 // import { Navbar, Nav, Container, NavDropdown, Badge } from 'react-bootstrap';
 import { Navbar, Nav, Container, NavDropdown } from 'react-bootstrap';
-import { FaSignInAlt, FaSignOutAlt } from 'react-icons/fa';
+import { FaArrowRight, FaSignInAlt, FaSignOutAlt, FaUser } from 'react-icons/fa';
 import { LinkContainer } from 'react-router-bootstrap';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -27,35 +27,56 @@ const Header = () => {
 
   return (
     <header>
-      <Navbar bg='dark' variant='dark' expand='lg' collapseOnSelect>
+      <Navbar variant='dark' expand='lg' collapseOnSelect className='app-navbar'>
         <Container>
           <LinkContainer to='/'>
-            <Navbar.Brand>MERN Auth</Navbar.Brand>
+            <Navbar.Brand className='brand'>
+              <span className='brand-mark'>M</span>
+              <span>
+                MERN<span className='brand-accent'>Auth</span>
+              </span>
+            </Navbar.Brand>
           </LinkContainer>
           <Navbar.Toggle aria-controls='basic-navbar-nav' />
           <Navbar.Collapse id='basic-navbar-nav'>
             <Nav className='ms-auto'>
               {userInfo ? (
                 <>
-                  <NavDropdown title={userInfo.name} id='username'>
+                  <LinkContainer to='/'>
+                    <Nav.Link className='nav-dashboard-link'>Dashboard</Nav.Link>
+                  </LinkContainer>
+                  <NavDropdown
+                    title={
+                      <span className='user-menu-title'>
+                        <span className='user-avatar'>
+                          {userInfo.name.charAt(0).toUpperCase()}
+                        </span>
+                        {userInfo.name}
+                      </span>
+                    }
+                    id='username'
+                    align='end'
+                  >
                     <LinkContainer to='/profile'>
-                      <NavDropdown.Item>Profile</NavDropdown.Item>
+                      <NavDropdown.Item>
+                        <FaUser /> Profile
+                      </NavDropdown.Item>
                     </LinkContainer>
                     <NavDropdown.Item onClick={logoutHandler}>
-                      Logout
+                      <FaSignOutAlt /> Logout
                     </NavDropdown.Item>
                   </NavDropdown>
                 </>
               ) : (
                 <>
                   <LinkContainer to='/login'>
-                    <Nav.Link>
+                    <Nav.Link className='nav-login-link'>
                       <FaSignInAlt /> Sign In
                     </Nav.Link>
                   </LinkContainer>
                   <LinkContainer to='/register'>
-                    <Nav.Link>
-                      <FaSignOutAlt /> Sign Up
+                    <Nav.Link className='nav-cta'>
+                      Create account <FaArrowRight />
                     </Nav.Link>
                   </LinkContainer>
                 </>

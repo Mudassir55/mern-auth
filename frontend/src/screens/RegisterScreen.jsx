@@ -31,22 +31,36 @@ const RegisterScreen = () => {
   const submitHandler = async (e) => {
     e.preventDefault();
 
-    if (password !== confirmPassword) {
+    if (!name.trim() || !email.trim() || !password) {
+      toast.error('Please fill in all fields');
+    } else if (password !== confirmPassword) {
       toast.error('Passwords do not match');
     } else {
       try {
-        const res = await register({ name, email, password }).unwrap();
+        const res = await register({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        }).unwrap();
         dispatch(setCredentials({ ...res }));
         navigate('/');
       } catch (err) {
-        toast.error(err?.data?.message || err.error);
+        toast.error(
+          err?.data?.message ||
+            err?.error ||
+            'Unable to reach the server. Check that MongoDB and the API are running.'
+        );
       }
     }
   };
   return (
     <FormContainer>
-      <h1>Register</h1>
-      <Form onSubmit={submitHandler}>
+      <div className='form-heading'>
+        <span className='form-eyebrow'>Get started</span>
+        <h1>Create your account</h1>
+        <p>Join in a few seconds and access your personal dashboard.</p>
+      </div>
+      <Form onSubmit={submitHandler} className='auth-form'>
         <Form.Group className='my-2' controlId='name'>
           <Form.Label>Name</Form.Label>
           <Form.Control
@@ -54,6 +68,7 @@ const RegisterScreen = () => {
             placeholder='Enter name'
             value={name}
             onChange={(e) => setName(e.target.value)}
+            required
           ></Form.Control>
         </Form.Group>
 
@@ -64,6 +79,7 @@ const RegisterScreen = () => {
             placeholder='Enter email'
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            required
           ></Form.Control>
         </Form.Group>
 
@@ -74,6 +90,7 @@ const RegisterScreen = () => {
             placeholder='Enter password'
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            required
           ></Form.Control>
         </Form.Group>
         <Form.Group className='my-2' controlId='confirmPassword'>
@@ -83,19 +100,25 @@ const RegisterScreen = () => {
             placeholder='Confirm password'
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
+            required
           ></Form.Control>
         </Form.Group>
 
-        <Button type='submit' variant='primary' className='mt-3'>
-          Register
+        <Button
+          disabled={isLoading}
+          type='submit'
+          variant='primary'
+          className='form-submit'
+        >
+          {isLoading ? 'Creating account...' : 'Create account'}
         </Button>
 
         {isLoading && <Loader />}
       </Form>
 
-      <Row className='py-3'>
+      <Row className='form-footer'>
         <Col>
-          Already have an account? <Link to={`/login`}>Login</Link>
+          Already have an account? <Link to='/login'>Sign in</Link>
         </Col>
       </Row>
     </FormContainer>

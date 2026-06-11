@@ -37,7 +37,6 @@ const ProfileScreen = () => {
           email,
           password,
         }).unwrap();
-        console.log(res);
         dispatch(setCredentials(res));
         toast.success('Profile updated successfully');
       } catch (err) {
@@ -47,9 +46,13 @@ const ProfileScreen = () => {
   };
   return (
     <FormContainer>
-      <h1>Update Profile</h1>
+      <div className='form-heading'>
+        <span className='form-eyebrow'>Account settings</span>
+        <h1>Update your profile</h1>
+        <p>Keep your personal information and password up to date.</p>
+      </div>
 
-      <Form onSubmit={submitHandler}>
+      <Form onSubmit={submitHandler} className='auth-form'>
         <Form.Group className='my-2' controlId='name'>
           <Form.Label>Name</Form.Label>
           <Form.Control
@@ -57,6 +60,7 @@ const ProfileScreen = () => {
             placeholder='Enter name'
             value={name}
             onChange={(e) => setName(e.target.value)}
+            required
           ></Form.Control>
         </Form.Group>
         <Form.Group className='my-2' controlId='email'>
@@ -66,6 +70,7 @@ const ProfileScreen = () => {
             placeholder='Enter email'
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            required
           ></Form.Control>
         </Form.Group>
         <Form.Group className='my-2' controlId='password'>
@@ -88,8 +93,13 @@ const ProfileScreen = () => {
           ></Form.Control>
         </Form.Group>
 
-        <Button type='submit' variant='primary' className='mt-3'>
-          Update
+        <Button
+          disabled={isLoading}
+          type='submit'
+          variant='primary'
+          className='form-submit'
+        >
+          {isLoading ? 'Saving changes...' : 'Save changes'}
         </Button>
 
         {isLoading && <Loader />}
